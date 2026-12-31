@@ -1,0 +1,36 @@
+name: Fishing notifications
+on:
+  schedule:
+    # UTC. Взимку це 07:15, 13:15, 19:15 за часом Мадрида (влітку на годину пізніше)
+    - cron: '15 6 * * *'
+    - cron: '15 12 * * *'
+    - cron: '15 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: notify, cancel-in-progress: false }
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/notify.mjs
+        env:
+          TZ: Europe/Madrid
+          NOTIFY_LANG: ${{ vars.NOTIFY_LANG || 'uk' }}
+          APP_URL: ${{ vars.APP_URL }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+      - name: Save state (no repeats)
+        run: |
+          if [ -n "$(git status --porcelain notify-state.json)" ]; then
+            git config user.name "pesca-bot"
+            git config user.email "pesca-bot@users.noreply.github.com"
+            git add notify-state.json
+            git commit -m "notify state"
+            git push
+          fi

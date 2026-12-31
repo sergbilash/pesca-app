@@ -1,0 +1,24 @@
+{
+  "name": "pesca-costa",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "suncalc": "^2.1.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "web-push": "^4.0.0"
+  },
+  "type": "module"
+}
