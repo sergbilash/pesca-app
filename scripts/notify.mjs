@@ -28,7 +28,15 @@ function loadState() {
   try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return { sent: {} }; }
 }
 
-const data = await fetchAll(spots);
+// Open-Meteo безкоштовний і має ліміти; на спільних IP GitHub іноді відповідає 429 — пробуємо кілька разів
+let data;
+for (let attempt = 1; attempt <= 3 && !data; attempt++) {
+  try { data = await fetchAll(spots); } catch (e) {
+    console.error(`Спроба ${attempt}: ${e.message}`);
+    if (attempt < 3) await new Promise(r => setTimeout(r, 60e3 * attempt));
+  }
+}
+if (!data) { console.error('Не вдалося отримати прогноз — сповіщення пропущено.'); process.exit(0); }
 const scored = {};
 for (const s of spots) scored[s.id] = scoreSpot(s, data.spots[s.id].hours, DEFAULT_SETTINGS);
 const days = summarizeDays(spots, scored).slice(0, 2);

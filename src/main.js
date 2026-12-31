@@ -2,7 +2,7 @@ import './style.css';
 import { loadSpots, saveSpots, DEFAULT_SPOTS } from './spots.js';
 import { fetchAll } from './data.js';
 import { scoreSpot, summarizeDays, topReasons, DEFAULT_SETTINGS } from './scoring.js';
-import { tideExtremes, sunTimes, moonPhaseName, tideKind } from './astro.js';
+import { tideExtremes, sunTimes, moonPhaseName } from './astro.js';
 import { t, reason, fmtTime, fmtDay, dirName, getLang, setLang } from './i18n.js';
 import { chatStream, buildContext, hasAiKey, loadAiSettings, saveAiSettings } from './chat.js';
 import { loadJournal, saveJournal, conditionsAt, calibration } from './journal.js';
@@ -78,7 +78,7 @@ function safetyHtml(rows) {
 
 function conditionsLine(row) {
   const h = row.h;
-  const tide = row.tide ? `${row.tide.rising ? '↑' : '↓'} ${t(tideKind(row.tide.range))}` : '—';
+  const tide = row.tide ? `${row.tide.rising ? '↑' : '↓'} ${t(row.tide.kind)}` : '—';
   return `<div class="cond">
     <span>🌊 ${h.hs != null ? h.hs.toFixed(1) + ' м' : '—'} ${h.tp ? Math.round(h.tp) + ' с' : ''} ${dirName(h.waveDir)}</span>
     <span>💨 ${h.wind != null ? Math.round(h.wind) : '—'} ${dirName(h.windDir)} (${h.gust != null ? Math.round(h.gust) : '—'})</span>

@@ -3,7 +3,7 @@
 // Підсумок — зважене геометричне середнє: один дуже поганий фактор сильно знижує бал.
 // Ваги та криві — експертна стартова оцінка; їх калібрує журнал уловів (див. calibration у journal.js).
 
-import { sunTimes, solunarPeriods, tideExtremes, tideStateAt, tideKind, moonInfo } from './astro.js';
+import { sunTimes, solunarPeriods, tideExtremes, tideStateAt, tideKindAt, moonInfo } from './astro.js';
 
 const H = 3600e3;
 
@@ -96,7 +96,7 @@ function lightFactor(sp, h, sun, w) {
 function tideFactor(sp, ts) {
   if (!ts) return f(0.6, 'tide_unknown');
   const x = ts.hoursFromHigh;
-  const kind = tideKind(ts.range);
+  const kind = ts.kind;
   let v;
   if (sp === 'lubina') {
     v = x >= -3 && x <= 2 ? 1 : x >= -4 && x <= 3 ? 0.7 : 0.35;
@@ -245,6 +245,7 @@ export function scoreSpot(spot, hours, settings = DEFAULT_SETTINGS) {
     const night = !settings.nightFishing && (h.t < sun.sunrise - H || h.t > sun.sunset + 0.75 * H);
     const w = effectiveWave(h, spot);
     const ts = tideStateAt(h.t, extremes);
+    if (ts) ts.kind = tideKindAt(h.t);
     const safety = safetyAt(h, spot, w, settings);
     const res = { t: h.t, night, safety, w, tide: ts, h };
     for (const sp of ['lubina', 'sargo']) {

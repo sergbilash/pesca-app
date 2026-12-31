@@ -104,3 +104,17 @@ export function tideKind(range) {
   if (range <= 1.9) return 'muerta';
   return 'media';
 }
+
+/**
+ * Тип приливу за фазою місяця: сизигійні (marea viva) — ~1–2 доби після нового місяця/повні,
+ * квадратурні (marea muerta) — після чвертей. Надійніше за модельну амплітуду,
+ * яка біля узбережжя часто занижена.
+ */
+export function tideKindAt(t) {
+  const lagDays = 1.5;
+  const phase = SunCalc.getMoonIllumination(new Date(t - lagDays * 86400e3)).phase; // 0..1
+  const dSyz = Math.min(phase, Math.abs(phase - 0.5), 1 - phase); // відстань до нов/повні
+  if (dSyz <= 0.09) return 'viva';   // ±~2.7 доби
+  if (dSyz >= 0.16) return 'muerta'; // ±~2.7 доби біля чвертей
+  return 'media';
+}

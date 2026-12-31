@@ -34,7 +34,7 @@ export function buildContext(state, journal = []) {
   // Приливи (за першим портом або першим місцем)
   const ref = spots.find(s => s.id === 'coruna-porto') || spots[0];
   const ext = tideExtremes(data.spots[ref.id].hours).filter(e => e.t > now - 6 * H && e.t < now + 3.5 * 24 * H);
-  lines.push(`ПРИЛИВИ (модель рівня моря Open-Meteo біля ${ref.name}, не офіційна таблиця, похибка часу ~15–30 хв):`);
+  lines.push(`ПРИЛИВИ (модель рівня моря Open-Meteo біля ${ref.name}, не офіційна таблиця: час ±15–30 хв, амплітуда модельна і може бути занижена; тип viva/muerta визначено за фазою місяця):`);
   lines.push(ext.map(e => `${fmtDayUk(e.t)} ${timeUk(e.t)} ${e.type === 'high' ? 'ПВ' : 'МВ'} ${n(e.v, 2)} м`).join('; '));
   lines.push('');
 
@@ -62,7 +62,7 @@ export function buildContext(state, journal = []) {
     for (const r of scored[s.id]) {
       if (r.night || r.t < now - H || r.t > now + 72 * H) continue;
       const h = r.h;
-      const tide = r.tide ? `${r.tide.rising ? '↑' : '↓'}${n(r.tide.hoursFromHigh)}` : '?';
+      const tide = r.tide ? `${r.tide.rising ? '↑' : '↓'}${n(r.tide.hoursFromHigh)} ${r.tide.kind}` : '?';
       const safety = r.safety.level === 'ok' ? 'ok' : `${r.safety.level}: ${r.safety.reasons.map(x => reason(x.code, x.data, L)).join('/')}`;
       lines.push(`${fmtDayUk(r.t)} ${timeUk(r.t)} | ${n(h.hs)}м/${n(h.tp, 0)}с/${dirName(h.waveDir)} | ${n(r.w?.hsEff)} | ${n(h.wind, 0)} ${dirName(h.windDir)} (${n(h.gust, 0)}) | ${n(h.pres, 0)} | ${n(h.precip)} | ${n(h.cloud, 0)}% | ${n(h.sst)}° | ${tide} | ${r.lubina.score}/${r.sargo.score} | ${safety}`);
     }
